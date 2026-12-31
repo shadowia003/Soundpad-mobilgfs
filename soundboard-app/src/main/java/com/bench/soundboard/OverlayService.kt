@@ -2,6 +2,7 @@ package com.bench.soundboard
 
 import android.app.Service
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.PixelFormat
 import android.os.IBinder
 import android.view.Gravity
@@ -27,11 +28,23 @@ class OverlayService : Service() {
     }
 
     private fun showBubble() {
-        val container = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.argb(230, 255, 255, 255))
+            setPadding(24, 24, 24, 24)
+        }
         File(filesDir, "sounds").listFiles()?.forEach { file ->
             container.addView(Button(this).apply {
                 text = file.name
+                setTextColor(Color.BLACK)
                 setOnClickListener { SoundboardServiceHolder.instance?.play(file.absolutePath) }
+            })
+        }
+        if (container.childCount == 0) {
+            container.addView(Button(this).apply {
+                text = "☰"
+                setTextColor(Color.BLACK)
+                setOnClickListener { /* drag handle only, no sounds added yet */ }
             })
         }
         val scroll = ScrollView(this).apply { addView(container) }
